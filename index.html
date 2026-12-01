@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무엇이든 물어보세요~</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#fff; --ink:#1f2933; --muted:#6b7280; --line:#e5e1d8;
+    --navy:#1f4e79; --navy-soft:#e8f0f8; --gold:#b7791f; --gold-soft:#fdf6e3;
+    --green:#2f7d4f; --green-soft:#e7f4ec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+  header{background:var(--navy);color:#fff;padding:22px 18px 18px}
+  header h1{margin:0;font-size:21px;letter-spacing:-.3px}
+  header p{margin:4px 0 0;font-size:13.5px;opacity:.85}
+  .wrap{max-width:720px;margin:0 auto}
+  nav{position:sticky;top:0;z-index:5;display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+  nav button{flex:1;border:0;background:none;padding:12px 6px;font-size:15px;line-height:1.3;word-break:keep-all;font-weight:600;color:var(--muted);
+    border-bottom:3px solid transparent;cursor:pointer}
+  nav button.on{color:var(--navy);border-bottom-color:var(--navy)}
+  main{padding:14px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .tools input{grid-column:1/-1}
+  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:160px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--navy-soft);border-color:var(--navy)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .count{font-size:13px;color:var(--muted);margin:2px 2px 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:10px;cursor:pointer}
+  .card:active{transform:scale(.995)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .tag{padding:2px 8px;border-radius:6px;background:var(--navy-soft);color:var(--navy);font-weight:600}
+  .tag.kind{background:#f1efe9;color:#5b5446;font-weight:500}
+  .st{margin-left:auto;padding:2px 8px;border-radius:6px;font-weight:600}
+  .st.wait{background:#f3f4f6;color:var(--muted)}
+  .st.done{background:var(--green-soft);color:var(--green)}
+  .card h3{margin:8px 0 4px;font-size:16.5px;line-height:1.4}
+  .sub{display:flex;gap:10px;font-size:12.5px;color:var(--muted)}
+  .detail{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .card.open .detail{display:block}
+  .body{white-space:pre-wrap;word-break:break-word}
+  .answer{margin-top:12px;background:var(--gold-soft);border-left:4px solid var(--gold);border-radius:8px;padding:12px 13px}
+  .answer b{display:block;color:var(--gold);font-size:13.5px;margin-bottom:4px}
+  .answer.none{background:#f7f7f5;border-left-color:#cfcabe;color:var(--muted);font-size:14px}
+  .like{margin-top:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .like.did{background:var(--navy-soft);border-color:var(--navy);color:var(--navy)}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+  form .f{margin-bottom:14px}
+  form label.t{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+  .radios{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .radios label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;
+    border-radius:10px;padding:11px 6px;font-size:14.5px;cursor:pointer;text-align:center}
+  .radios input{display:none}
+  .radios label.on{border-color:var(--navy);background:var(--navy-soft);color:var(--navy);font-weight:600}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+  .note{background:var(--navy-soft);color:#24456a;border-radius:10px;padding:11px 13px;font-size:13.5px;margin-bottom:16px}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .btn{width:100%;border:0;background:var(--navy);color:#fff;font:inherit;font-weight:700;padding:14px;border-radius:12px;cursor:pointer}
+  .btn:disabled{opacity:.55}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:11px 16px;border-radius:10px;
+    font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center;z-index:20}
+  .toast.show{opacity:1}
+  .loading{text-align:center;color:var(--muted);padding:40px 0}
+  .hidden{display:none}
+  .st.some{background:#fff4e0;color:#a35d00}
+  .detail{cursor:default}
+  .sec{margin-top:16px;font-weight:700;font-size:14.5px;color:#3b4652;display:flex;align-items:center;gap:6px}
+  .sec small{font-weight:500;color:var(--muted)}
+  .reply{background:#fafaf8;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+  .reply .who{font-size:12.5px;color:var(--muted);margin-bottom:3px}
+  .reply .who b{color:#3b4652}
+  .mini{margin-top:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+  .mini.did{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .row .like{margin-top:0}
+  .write{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .aform{margin-top:10px;background:#f4f7fb;border:1px solid #d6e2ef;border-radius:12px;padding:12px}
+  .aform textarea{min-height:120px}
+  .aform .radios{margin-top:8px}
+  .aform .btn{margin-top:10px;padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="demo" class="hidden" style="background:#fff3cd;color:#7a5b00;font-size:13px;padding:8px 14px">⚠️ 견본 모드: index.html의 API_URL이 비어 있어 연습용 데이터가 보입니다.</div>
+  <header>
+    <h1 id="title">무엇이든 물어보세요~</h1>
+    <p id="subtitle"></p>
+  </header>
+
+  <nav>
+    <button id="tabList" class="on" onclick="showTab('list')">다른 사람들의 질문 목록</button>
+    <button id="tabAsk" onclick="showTab('ask')">내 질문 목록</button>
+  </nav>
+
+  <main>
+    <!-- 목록 -->
+    <section id="viewList">
+      <div class="tools">
+        <input id="q" type="search" placeholder="🔍 제목·내용 검색" oninput="render()">
+        <select id="fStatus" onchange="render()">
+          <option value="">전체</option>
+          <option value="none">아직 답변 없음</option>
+          <option value="some">참여 답변 있음</option>
+          <option value="done">최종 답변 완료</option>
+        </select>
+        <select id="fSort" onchange="render()">
+          <option value="new">최신순</option>
+          <option value="like">'나도 궁금해요' 많은 순</option>
+        </select>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div id="count" class="count"></div>
+      <div id="list"><div class="loading">불러오는 중…</div></div>
+    </section>
+
+    <!-- 질문하기 -->
+    <section id="viewAsk" class="hidden">
+      <div class="sec" style="margin-top:2px">🙋 내가 올린 질문 <small id="mineCount"></small></div>
+      <div class="hint" style="margin:2px 0 8px">이 휴대폰(브라우저)에서 올린 질문만 보입니다.</div>
+      <div id="mine"></div>
+      <div class="sec" style="margin:22px 0 10px">✏️ 새 질문 올리기</div>
+      <div class="note">
+        제출한 질문은 <b>바로 목록에 공개</b>됩니다. 누구나 답변을 달 수 있고, 여러 답변을 모아 <b>최종 답변</b>을 정리해 갑니다.<br>
+        기본은 <b>익명</b>이며, 원하는 경우에만 이름을 공개할 수 있습니다.
+      </div>
+      <form id="askForm" onsubmit="submitAsk(event)">
+        <div class="f">
+          <label class="t">질문 종류</label>
+          <div class="radios" id="kindBox"></div>
+        </div>
+        <div class="f">
+          <label class="t" for="category">분야</label>
+          <select id="category" required></select>
+        </div>
+        <div class="f">
+          <label class="t" for="titleIn">제목</label>
+          <input id="titleIn" maxlength="100" placeholder="예: 구약의 하나님과 신약의 하나님은 왜 달라 보이나요?" required>
+        </div>
+        <div class="f">
+          <label class="t" for="bodyIn">내용</label>
+          <textarea id="bodyIn" maxlength="3000" placeholder="궁금한 점, 또는 복음을 전하다가 받은 질문을 받은 그대로 적어 주세요. 어떤 상황에서 나온 질문인지 적어 주시면 답을 준비하는 데 도움이 됩니다." required></textarea>
+          <div class="hint"><span id="bodyLen">0</span> / 3000자</div>
+        </div>
+        <div class="f">
+          <label class="t">작성자 표시</label>
+          <div class="radios" id="nameBox">
+            <label class="on"><input type="radio" name="nm" value="anon" checked>익명으로</label>
+            <label><input type="radio" name="nm" value="name">이름 공개</label>
+          </div>
+          <input id="nameIn" class="hidden" maxlength="20" placeholder="공개할 이름 (예: 홍길동, 길동 집사)" style="margin-top:8px">
+          <div class="hint" id="nameHint">익명을 선택하면 이름·연락처 등 어떤 정보도 저장되지 않습니다.</div>
+        </div>
+        <div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"></div>
+        <button class="btn" id="sendBtn" type="submit">질문 올리기</button>
+      </form>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ───── 설정: Apps Script를 배포하고 받은 웹 앱 URL(…/exec)을 따옴표 안에 붙여 넣으세요 ───── */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyABiBC-Bf5PDvLvPiK2HkThEZ7QJ2E54zheToRA5kHnOq1PG_gCbBmT12AqN3YpsH8/exec';
+
+/* ───── 서버 호출 (API_URL이 비어 있으면 견본 데이터로 동작) ───── */
+const GET_ACTIONS = { getInitialData: 'init', getQuestions: 'list' };
+function api(fn, arg){
+  if (!API_URL) return Promise.resolve(MOCK[fn](arg));
+  const req = GET_ACTIONS[fn]
+    ? fetch(API_URL + '?action=' + GET_ACTIONS[fn] + '&t=' + Date.now())
+    : fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                       body: JSON.stringify({ action: fn, payload: arg }) });
+  return req.then(r => r.json()).then(res => {
+    if (!res.ok) throw new Error(res.error || '오류가 발생했습니다');
+    return res.data;
+  });
+}
+
+let DATA = { kinds: [], categories: [], questions: [] };
+let catFilter = '';
+const openIds = new Set();      // 펼쳐 둔 질문 (새로고침 후에도 유지)
+const formIds = new Set();      // 답변 쓰기 창을 열어 둔 질문
+
+function getSet(key){ try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch(e){ return []; } }
+function addSet(key, id){ try { const a = getSet(key); a.push(id); localStorage.setItem(key, JSON.stringify(a)); } catch(e){} }
+const LIKE_Q = 'qna_liked_q_v1', LIKE_A = 'qna_liked_a_v1', MINE = 'qna_mine_v1';
+
+function init(){
+  if (!API_URL) document.getElementById('demo').classList.remove('hidden');
+  api('getInitialData').then(d => {
+    DATA = d;
+    document.getElementById('title').textContent = d.title;
+    document.getElementById('subtitle').textContent = d.subtitle;
+    document.title = d.title;
+    buildChips(); buildForm(); render();
+  }).catch(err => {
+    const list = document.getElementById('list'); list.innerHTML = '';
+    list.appendChild(el('div', 'empty', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.\n' + (err && err.message || '')));
+  });
+}
+function reload(){ return api('getQuestions').then(qs => { DATA.questions = qs; render(); }); }
+
+/* ───── 목록 ───── */
+function buildChips(){
+  const box = document.getElementById('chips'); box.innerHTML = '';
+  ['', ...DATA.categories].forEach(c => {
+    const b = el('button', 'chip' + (c === catFilter ? ' on' : ''), c || '전체 분야');
+    b.onclick = () => { catFilter = c; buildChips(); render(); };
+    box.appendChild(b);
+  });
+}
+
+function stateOf(x){ return x.answer.trim() ? 'done' : (x.replies.length ? 'some' : 'none'); }
+
+function render(){
+  renderMine();
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const st = document.getElementById('fStatus').value;
+  const sort = document.getElementById('fSort').value;
+
+  let arr = DATA.questions.filter(x =>
+    (!catFilter || x.category === catFilter) &&
+    (!st || stateOf(x) === st) &&
+    (!q || [x.title, x.body, x.answer, ...x.replies.map(r => r.body)].join(' ').toLowerCase().includes(q))
+  );
+  arr.sort(sort === 'like' ? (a,b) => b.likes - a.likes || b.id - a.id : (a,b) => b.id - a.id);
+
+  const done = DATA.questions.filter(x => x.answer.trim()).length;
+  const reps = DATA.questions.reduce((s, x) => s + x.replies.length, 0);
+  document.getElementById('count').textContent =
+    `질문 ${DATA.questions.length}개 · 참여 답변 ${reps}개 · 최종 답변 ${done}개` +
+    (arr.length !== DATA.questions.length ? ` · 검색 결과 ${arr.length}개` : '');
+
+  const list = document.getElementById('list'); list.innerHTML = '';
+  if (!arr.length){
+    list.appendChild(el('div', 'empty', DATA.questions.length ? '조건에 맞는 질문이 없습니다.' : '아직 질문이 없습니다.\n첫 질문을 올려 주세요!'));
+    return;
+  }
+  const likedQ = getSet(LIKE_Q), likedA = getSet(LIKE_A);
+  arr.forEach(x => list.appendChild(card(x, likedQ, likedA)));
+}
+
+function renderMine(){
+  const ids = getSet(MINE);
+  const mine = DATA.questions.filter(x => ids.includes(x.id));
+  const box = document.getElementById('mine'); box.innerHTML = '';
+  document.getElementById('mineCount').textContent = mine.length ? mine.length + '개' : '';
+  if (!mine.length){ box.appendChild(el('div', 'answer none', '아직 올린 질문이 없습니다. 아래에서 첫 질문을 올려 보세요.')); return; }
+  const likedQ = getSet(LIKE_Q), likedA = getSet(LIKE_A);
+  mine.forEach(x => box.appendChild(card(x, likedQ, likedA)));
+}
+
+const ST_LABEL = { done: '최종 답변 완료', some: '답변 ', none: '답변 기다림' };
+
+function card(x, likedQ, likedA){
+  const c = el('div', 'card' + (openIds.has(x.id) ? ' open' : ''));
+  const s = stateOf(x);
+  const meta = el('div', 'meta');
+  meta.append(el('span', 'tag', x.category), el('span', 'tag kind', x.kind),
+              el('span', 'st ' + (s === 'none' ? 'wait' : s), s === 'some' ? `답변 ${x.replies.length}개` : ST_LABEL[s]));
+  const sub = el('div', 'sub');
+  const likeCount = el('span', '', '🙋 ' + x.likes);
+  sub.append(el('span', '', '#' + x.id), el('span', '', x.author || '익명'), el('span', '', x.date),
+             likeCount, el('span', '', '💬 ' + x.replies.length));
+
+  const d = el('div', 'detail');
+  d.onclick = e => e.stopPropagation();          // 펼친 내용 안을 눌러도 접히지 않게
+  d.appendChild(el('div', 'body', x.body));
+
+  // 최종 답변
+  if (x.answer.trim()){
+    const a = el('div', 'answer');
+    a.append(el('b', '', '📌 최종 답변' + (x.answeredAt ? ' · ' + x.answeredAt : '')), el('div', 'body', x.answer));
+    d.appendChild(a);
+  } else {
+    d.appendChild(el('div', 'answer none',
+      x.replies.length ? '여러분의 답변을 모아 최종 답변을 정리하고 있습니다.' : '아직 답변이 없습니다. 생각하시는 답이 있다면 먼저 나눠 주세요.'));
+  }
+
+  // 참여 답변 목록
+  if (x.replies.length){
+    const h = el('div', 'sec', '💬 여러분의 답변 ');
+    h.appendChild(el('small', '', x.replies.length + '개'));
+    d.appendChild(h);
+    x.replies.forEach(r => {
+      const box = el('div', 'reply');
+      const who = el('div', 'who'); who.append(el('b', '', r.author || '익명'), document.createTextNode(' · ' + r.date));
+      const did = likedA.includes(r.id);
+      const lb = el('button', 'mini' + (did ? ' did' : ''), (did ? '✓ ' : '👍 ') + '도움이 돼요 ' + r.likes);
+      lb.onclick = () => likeAnswer(r, lb);
+      box.append(who, el('div', 'body', r.body), lb);
+      d.appendChild(box);
+    });
+  }
+
+  // 버튼 줄
+  const row = el('div', 'row');
+  const didQ = likedQ.includes(x.id);
+  const qb = el('button', 'like' + (didQ ? ' did' : ''), (didQ ? '✓ ' : '🙋 ') + '나도 궁금해요 ' + x.likes);
+  qb.onclick = () => likeQuestion(x, qb, likeCount);
+  const wb = el('button', 'write', '✏️ 답변 쓰기');
+  row.append(qb, wb);
+  d.appendChild(row);
+
+  // 답변 쓰기 창
+  const f = answerForm(x);
+  if (!formIds.has(x.id)) f.classList.add('hidden');
+  wb.onclick = () => { f.classList.toggle('hidden'); f.classList.contains('hidden') ? formIds.delete(x.id) : (formIds.add(x.id), f.querySelector('textarea').focus()); };
+  d.appendChild(f);
+
+  c.append(meta, el('h3', '', x.title), sub, d);
+  c.onclick = () => { c.classList.toggle('open'); c.classList.contains('open') ? openIds.add(x.id) : openIds.delete(x.id); };
+  return c;
+}
+
+function answerForm(x){
+  const f = el('div', 'aform');
+  const ta = document.createElement('textarea'); ta.maxLength = 3000;
+  ta.placeholder = '이 질문에 대한 생각이나 답을 적어 주세요. 근거가 된 성경 구절이나 자료가 있다면 함께 적어 주시면 최종 답변을 정리하는 데 큰 도움이 됩니다.';
+  const rn = 'anm' + x.id;
+  const radios = el('div', 'radios');
+  radios.innerHTML = `<label class="on"><input type="radio" name="${rn}" value="anon" checked>익명으로</label><label><input type="radio" name="${rn}" value="name">이름 공개</label>`;
+  const nm = document.createElement('input'); nm.maxLength = 20; nm.placeholder = '공개할 이름'; nm.className = 'hidden'; nm.style.marginTop = '8px';
+  wireRadios(radios, v => nm.classList.toggle('hidden', v !== 'name'));
+  const hp = el('div', 'hp'); const hpi = document.createElement('input'); hpi.tabIndex = -1; hpi.autocomplete = 'off'; hp.appendChild(hpi);
+  const btn = el('button', 'btn', '답변 올리기');
+  btn.onclick = () => {
+    const showName = radios.querySelector('input:checked').value === 'name';
+    if (ta.value.trim().length < 5) { toast('답변을 5자 이상 적어 주세요'); return; }
+    if (showName && !nm.value.trim()) { toast('공개할 이름을 적어 주세요'); return; }
+    btn.disabled = true; btn.textContent = '올리는 중…';
+    api('submitAnswer', { qid: x.id, body: ta.value, showName: showName, name: showName ? nm.value : '', website: hpi.value })
+      .then(() => { formIds.delete(x.id); openIds.add(x.id); toast('답변이 올라갔습니다. 감사합니다!'); return reload(); })
+      .catch(err => { toast(err.message || '제출하지 못했습니다'); btn.disabled = false; btn.textContent = '답변 올리기'; });
+  };
+  f.append(ta, radios, nm, hp, btn);
+  return f;
+}
+
+function likeQuestion(x, btn, counter){
+  if (getSet(LIKE_Q).includes(x.id)) { toast('이미 눌렀습니다'); return; }
+  btn.disabled = true;
+  api('addLike', x.id).then(n => {
+    x.likes = n; addSet(LIKE_Q, x.id);
+    btn.className = 'like did'; btn.textContent = '✓ 나도 궁금해요 ' + n; counter.textContent = '🙋 ' + n;
+  }).catch(err => toast(err.message || '실패했습니다')).finally(() => btn.disabled = false);
+}
+function likeAnswer(r, btn){
+  if (getSet(LIKE_A).includes(r.id)) { toast('이미 눌렀습니다'); return; }
+  btn.disabled = true;
+  api('addAnswerLike', r.id).then(n => {
+    r.likes = n; addSet(LIKE_A, r.id);
+    btn.className = 'mini did'; btn.textContent = '✓ 도움이 돼요 ' + n;
+  }).catch(err => toast(err.message || '실패했습니다')).finally(() => btn.disabled = false);
+}
+
+/* ───── 질문하기 ───── */
+function buildForm(){
+  const kb = document.getElementById('kindBox'); kb.innerHTML = '';
+  DATA.kinds.forEach((k, i) => {
+    const l = el('label', i === 0 ? 'on' : '');
+    const r = document.createElement('input'); r.type = 'radio'; r.name = 'kind'; r.value = k; r.checked = i === 0;
+    l.append(r, document.createTextNode(k)); kb.appendChild(l);
+  });
+  wireRadios(kb);
+  const sel = document.getElementById('category');
+  sel.innerHTML = '<option value="">분야를 선택하세요</option>';
+  DATA.categories.forEach(c => { const o = document.createElement('option'); o.value = o.textContent = c; sel.appendChild(o); });
+
+  wireRadios(document.getElementById('nameBox'), v => {
+    const show = v === 'name';
+    document.getElementById('nameIn').classList.toggle('hidden', !show);
+    document.getElementById('nameIn').required = show;
+    document.getElementById('nameHint').textContent = show
+      ? '입력한 이름이 질문과 함께 모두에게 공개됩니다.'
+      : '익명을 선택하면 이름·연락처 등 어떤 정보도 저장되지 않습니다.';
+  });
+  document.getElementById('bodyIn').oninput = e => document.getElementById('bodyLen').textContent = e.target.value.length;
+}
+
+function wireRadios(box, onChange){
+  box.querySelectorAll('input').forEach(r => r.onchange = () => {
+    box.querySelectorAll('label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    onChange && onChange(r.value);
+  });
+}
+
+function submitAsk(e){
+  e.preventDefault();
+  const showName = document.querySelector('input[name="nm"]:checked').value === 'name';
+  const form = {
+    kind: (document.querySelector('input[name="kind"]:checked') || {}).value,
+    category: document.getElementById('category').value,
+    title: document.getElementById('titleIn').value,
+    body: document.getElementById('bodyIn').value,
+    showName: showName,
+    name: showName ? document.getElementById('nameIn').value : '',
+    website: document.getElementById('website').value,
+  };
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true; btn.textContent = '올리는 중…';
+  api('submitQuestion', form).then(res => {
+    if (res && res.id) addSet(MINE, res.id);
+    document.getElementById('titleIn').value = '';
+    document.getElementById('bodyIn').value = '';
+    document.getElementById('bodyLen').textContent = '0';
+    toast('질문이 올라갔습니다. 감사합니다!');
+    return reload().then(() => showTab('ask'));
+  }).catch(err => toast(err.message || '제출하지 못했습니다'))
+    .finally(() => { btn.disabled = false; btn.textContent = '질문 올리기'; });
+}
+
+/* ───── 공통 ───── */
+function showTab(t){
+  document.getElementById('viewList').classList.toggle('hidden', t !== 'list');
+  document.getElementById('viewAsk').classList.toggle('hidden', t !== 'ask');
+  document.getElementById('tabList').classList.toggle('on', t === 'list');
+  document.getElementById('tabAsk').classList.toggle('on', t === 'ask');
+  window.scrollTo(0, 0);
+}
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+let toastT;
+function toast(m){ const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+/* ───── 견본 데이터 (구글 시트에 연결되면 쓰이지 않음) ───── */
+const MOCK = (() => {
+  const qs = [
+    {id:3,date:'2026.12.01 09:12',author:'익명',kind:'복음을 전하며 받은 질문',category:'타종교·다원주의',title:'예수를 모르고 죽은 사람은 어떻게 되나요?',
+     body:'직장 동료에게 복음을 전했더니 "그럼 예수님 이름도 못 들어 본 옛날 사람들은 다 지옥 가는 거냐"고 물었습니다. 뭐라고 답해야 할지 몰랐습니다.',likes:7,answer:'',answeredAt:'',
+     replies:[
+       {id:1,date:'2026.12.01 10:20',author:'익명',body:'(견본) 저는 로마서 1장 20절과 2장 14~15절을 함께 보며 이야기를 나눴던 경험이 있습니다…',likes:3},
+       {id:2,date:'2026.12.01 11:05',author:'박사무엘',body:'(견본) 이 질문을 받으면 먼저 "지금 이 이야기를 듣고 있는 당신"에게 초점을 옮기는 편입니다…',likes:1},
+     ]},
+    {id:2,date:'2026.11.30 21:40',author:'김요한',kind:'내가 가진 의문',category:'죄·고난·악의 문제',title:'하나님이 선하시다면 왜 고난을 허락하시나요?',
+     body:'가까운 분이 큰 병을 얻으신 뒤로 계속 이 질문이 마음에 남습니다.',likes:4,answer:'(견본 최종 답변) 이 질문은 신학에서 신정론이라 부르는 오래된 주제입니다…',answeredAt:'2026.12.01 10:00',
+     replies:[{id:3,date:'2026.12.01 08:00',author:'익명',body:'(견본) 욥기를 읽으며 위로를 받았습니다.',likes:2}]},
+    {id:1,date:'2026.11.30 18:05',author:'익명',kind:'내가 가진 의문',category:'과학·역사와 성경',title:'창세기 1장의 6일과 과학의 연대는 어떻게 이해해야 하나요?',
+     body:'젊은 지구론, 날-시대 이론 등 여러 견해가 있다고 들었는데 각각 무엇인지 궁금합니다.',likes:2,answer:'',answeredAt:'',replies:[]},
+  ];
+  let aid = 3;
+  const findA = id => qs.flatMap(q => q.replies).find(r => r.id === id);
+  return {
+    getInitialData: () => ({title:'무엇이든 물어보세요~',subtitle:'마음속 의문, 복음을 전하며 받은 어려운 질문을 함께 모으고 함께 답합니다',
+      kinds:['내가 가진 의문','복음을 전하며 받은 질문'],
+      categories:['성경의 권위·해석','하나님·예수님·성령','구속·구원(복음)','죄·고난·악의 문제','과학·역사와 성경','타종교·다원주의','교회·신앙생활','기타'],
+      questions:qs}),
+    getQuestions: () => qs,
+    submitQuestion: f => { const id = qs.length+1; qs.unshift({id:id,date:'방금',author:f.showName?f.name:'익명',kind:f.kind,category:f.category,title:f.title,body:f.body,likes:0,answer:'',answeredAt:'',replies:[]}); return {ok:true,id:id}; },
+    submitAnswer: f => { qs.find(q => q.id === f.qid).replies.push({id:++aid,date:'방금',author:f.showName?f.name:'익명',body:f.body,likes:0}); return {ok:true}; },
+    addLike: id => qs.find(q => q.id === id).likes + 1,
+    addAnswerLike: id => findA(id).likes + 1,
+  };
+})();
+
+init();
+</script>
+</body>
+</html>
