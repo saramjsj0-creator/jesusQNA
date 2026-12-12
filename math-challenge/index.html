@@ -698,9 +698,10 @@
     refresh().then(function (ok) { toast(ok ? '가족 보드 최신 내용이에요' : '연결이 잠깐 끊겼어요'); });
   });
 
-  document.getElementById('shareUrl').textContent = location.href.split('#')[0];
+  var PAGE_URL = location.origin + location.pathname;
+  document.getElementById('shareUrl').textContent = PAGE_URL;
   document.getElementById('copyBtn').addEventListener('click', function () {
-    var url = location.href.split('#')[0];
+    var url = PAGE_URL;
     var done = function () { toast('주소를 복사했어요. 카톡에 붙여넣어 보세요!'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(function () { legacyCopy(url, done); });
