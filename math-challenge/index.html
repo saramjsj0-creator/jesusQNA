@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F3">
+<title>성은이 수학 챌린지 · 가족 공유 보드</title>
+<meta property="og:title" content="성은이 수학 챌린지 · 가족 공유 보드">
+<meta property="og:description" content="엄마 · 아빠 · 성은이가 함께 기록하는 수학 챌린지. 링크만 누르면 바로 열려요.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #FFF9F3;
+    --card: #FFFFFF;
+    --card-soft: #FFF2E6;
+    --text: #2A2438;
+    --muted: #766E85;
+    --accent: #FF6B4A;
+    --accent-soft: #FFE4DC;
+    --mint: #1FB88A;
+    --mint-soft: #DDF7EE;
+    --violet: #7B61FF;
+    --violet-soft: #EDE9FF;
+    --gold: #F5A623;
+    --border: #EFE5DA;
+    --shadow: 0 8px 24px rgba(42, 36, 56, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17141F;
+      --card: #221E2E;
+      --card-soft: #2C263B;
+      --text: #F4EFFA;
+      --muted: #A99EC0;
+      --accent: #FF7F62;
+      --accent-soft: #3D2526;
+      --mint: #3AD3A4;
+      --mint-soft: #1B362F;
+      --violet: #9B86FF;
+      --violet-soft: #2B2547;
+      --gold: #FFB946;
+      --border: #342E45;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    meta[name="theme-color"] { content: #17141F; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    line-height: 1.5;
+    padding: 16px 14px calc(32px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+  .hero {
+    background: linear-gradient(135deg, var(--accent-soft), var(--violet-soft));
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px 16px 14px;
+    box-shadow: var(--shadow);
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .family-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--violet);
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; margin-bottom: 6px;
+  }
+  .title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 24px; margin: 0; letter-spacing: -0.3px; }
+  .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .streak-pill {
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px;
+    font-size: 12.5px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .me-select {
+    border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px;
+    padding: 5px 10px; font-family: inherit; font-size: 12.5px; font-weight: 700; max-width: 130px;
+  }
+  .progress-wrap { margin-top: 12px; background: var(--card); border-radius: 14px; padding: 12px 14px; border: 1px solid var(--border); }
+  .progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 8px; gap: 8px; }
+  .bar-track { height: 12px; background: var(--card-soft); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--violet)); border-radius: 999px; transition: width 0.35s ease; }
+  .cheer { margin: 8px 0 0; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .sync-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+  .sync-line .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); margin-right: 5px; vertical-align: middle; }
+  .sync-line.offline .dot { background: var(--gold); }
+  .sync-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 999px; padding: 3px 9px; font-size: 11px; font-family: inherit; cursor: pointer; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 680px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+  .card h2 {
+    font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .hint { font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; }
+  .choice-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choice-btn {
+    border: 1.5px solid var(--border); background: var(--card-soft); color: var(--text); border-radius: 16px;
+    padding: 12px 6px; cursor: pointer; text-align: center; font-family: inherit;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .choice-btn:active { transform: scale(0.97); }
+  .choice-btn .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+  .choice-btn .lbl { font-size: 13px; font-weight: 700; display: block; }
+  .choice-btn .sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .choice-btn.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .bonus-btn {
+    margin-top: 10px; width: 100%; border: 1.5px dashed var(--violet); background: var(--violet-soft); color: var(--text);
+    border-radius: 14px; padding: 11px 12px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+  }
+  .bonus-btn.done { border-style: solid; border-color: var(--mint); background: var(--mint-soft); }
+  .week-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 4px; }
+  .day-box { border: 1px solid var(--border); background: var(--card-soft); border-radius: 12px; padding: 8px 2px; text-align: center; font-size: 11px; }
+  .day-box .dname { color: var(--muted); font-weight: 600; }
+  .day-box .dstamp { font-size: 17px; margin-top: 3px; display: block; }
+  .day-box.today { border-color: var(--accent); border-width: 1.5px; }
+  .shield-row {
+    margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card-soft); border-radius: 12px; padding: 9px 12px; font-size: 12.5px;
+  }
+  .mini-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 10px;
+    padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .mini-btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+  .mini-btn.mint { background: var(--mint); color: #fff; border-color: transparent; }
+  .mini-btn:disabled { opacity: 0.5; cursor: default; }
+  .timer-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card-soft); border-radius: 16px; padding: 12px 14px; }
+  .timer-digits { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+  .timer-btns { display: flex; gap: 6px; }
+  .goal-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; flex-wrap: wrap; }
+  .goal-row select, .memo-input, .who-select {
+    border: 1px solid var(--border); background: var(--card-soft); color: var(--text);
+    border-radius: 10px; padding: 7px 10px; font-family: inherit; font-size: 13px;
+  }
+  .memo-row { display: flex; gap: 6px; margin-top: 6px; }
+  .memo-input { flex: 1; min-width: 0; }
+  .memo-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .memo-item {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    background: var(--card-soft); border-radius: 10px; padding: 8px 10px; font-size: 13px;
+  }
+  .memo-item .tag { font-weight: 700; color: var(--violet); margin-right: 6px; }
+  .memo-item .when { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .memo-item button { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 2px; }
+  .parent-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--mint-soft);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; font-weight: 600;
+  }
+  .share-card { background: var(--card); border: 1px dashed var(--violet); border-radius: 18px; padding: 14px; }
+  .share-card h3 { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; margin: 0 0 6px; }
+  .share-card p { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+  .url-box {
+    display: flex; gap: 6px; align-items: center; background: var(--card-soft); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; font-size: 12px; word-break: break-all;
+  }
+  .url-box span { flex: 1; min-width: 0; }
+  .steps { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+  .steps li { margin-bottom: 3px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: rgba(42,36,56,0.92); color: #fff; font-size: 13px; padding: 9px 16px; border-radius: 999px;
+    opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; z-index: 50; max-width: 86vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .empty { font-size: 12.5px; color: var(--muted); padding: 6px 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <span class="family-tag">👨‍👩‍👧 엄마 · 아빠 · 성은이 가족 공유 보드</span>
+        <h1 class="title">✨ 성은이 수학 챌린지</h1>
+        <p class="subtitle">시간표 말고, 오늘 내 컨디션에 맞는 분량 고르기!</p>
+      </div>
+      <div class="hero-side">
+        <div class="streak-pill" id="streakPill">🔥 0일째 이어가는 중</div>
+        <select class="me-select" id="meSelect" aria-label="지금 보고 있는 사람">
+          <option value="엄마">👩 엄마로 보기</option>
+          <option value="아빠">👨 아빠로 보기</option>
+          <option value="성은이">👧 성은이로 보기</option>
+        </select>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-head">
+        <span id="weekLabel">이번 주 진행률</span>
+        <span id="weekCount">0 / 10쪽</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <p class="cheer" id="cheerText">오늘은 가볍게 1쪽만 풀어도 성공이야! 🌱</p>
+    </div>
+    <div class="sync-line" id="syncLine">
+      <span><span class="dot"></span><span id="syncText">가족 보드에 연결하는 중…</span></span>
+      <button class="sync-btn" id="syncBtn">새로고침</button>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>🎯 오늘 얼마만큼 할까?</h2>
+      <p class="hint">기분 내키는 걸로 하나만 눌러도 오늘 출석 완료! 누르면 가족 모두에게 바로 보여요.</p>
+      <div class="choice-row">
+        <button class="choice-btn" data-pages="1" id="btnP1">
+          <span class="emoji">🌱</span>
+          <span class="lbl">가볍게 1쪽</span>
+          <span class="sub">10분 · 몸풀기</span>
+        </button>
+        <button class="choice-btn" data-pages="2" id="btnP2">
+          <span class="emoji">⚡</span>
+          <span class="lbl">딱 좋게 2쪽</span>
+          <span class="sub">20분 · 기본</span>
+        </button>
+        <button class="choice-btn" data-pages="3" id="btnP3">
+          <span class="emoji">🔥</span>
+          <span class="lbl">몰입 3쪽</span>
+          <span class="sub">30분 · 필 받았을 때</span>
+        </button>
+      </div>
+      <button class="bonus-btn" id="explainBtn">
+        <span>🗣️ 오늘 푼 것 중 1문제 엄마·아빠한테 설명하기</span>
+        <span id="explainBadge">+보너스 ★</span>
+      </button>
+    </section>
+
+    <section class="card">
+      <h2>📅 이번 주 스탬프</h2>
+      <p class="hint">하루 쉬어도 방패(주 1회)가 연속 기록을 지켜 줘요.</p>
+      <div class="week-dots" id="weekDots"></div>
+      <div class="shield-row">
+        <span id="shieldText">🛡️ 이번 주 휴식 방패: 1개 남음</span>
+        <button class="mini-btn" id="shieldBtn">오늘 쉬기 사용</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>💌 엄마·아빠 응원 &amp; 확인 도장</h2>
+    <p class="hint">세 분이 함께 보고 바로 응원 한마디와 칭찬 도장을 남길 수 있어요.</p>
+    <div class="parent-row">
+      <span id="parentStampText">👏 오늘 엄마·아빠 확인 도장: 아직 전</span>
+      <button class="mini-btn mint" id="parentStampBtn">잘했어 도장 꾹!</button>
+    </div>
+    <div class="memo-row">
+      <select class="who-select" id="cheerWho">
+        <option value="엄마">👩 엄마</option>
+        <option value="아빠">👨 아빠</option>
+        <option value="성은이">👧 성은이</option>
+      </select>
+      <input class="memo-input" id="cheerInput" type="text" maxlength="120" placeholder="예: 오늘 2쪽 끝낸 거 멋지다!">
+      <button class="mini-btn primary" id="cheerAdd">남기기</button>
+    </div>
+    <ul class="memo-list" id="cheerList"></ul>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>⏱️ 20분 반짝 타이머</h2>
+      <p class="hint">길게 안 끌고, 알람 울리면 바로 쉬어도 돼요. (타이머는 이 기기에서만 돌아가요)</p>
+      <div class="timer-box">
+        <div class="timer-digits" id="timerDigits">20:00</div>
+        <div class="timer-btns">
+          <button class="mini-btn primary" id="timerToggle">시작</button>
+          <button class="mini-btn" id="timerReset">리셋</button>
+        </div>
+      </div>
+      <div class="goal-row">
+        <label for="goalSelect">이번 주 목표 쪽수:</label>
+        <select id="goalSelect">
+          <option value="8">느슨하게 8쪽</option>
+          <option value="10" selected>기본 10쪽</option>
+          <option value="12">탄탄하게 12쪽</option>
+          <option value="15">도전 15쪽</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>💡 막힌 문제 · 오늘 한 줄</h2>
+      <p class="hint">모르는 번호나 소단원을 적어 두면 엄마·아빠가 함께 봐요.</p>
+      <div class="memo-row">
+        <input class="memo-input" id="memoInput" type="text" maxlength="120" placeholder="예: 일차부등식 142번 헷갈림">
+        <button class="mini-btn primary" id="memoAdd">저장</button>
+      </div>
+      <ul class="memo-list" id="memoList"></ul>
+    </section>
+  </div>
+
+  <section class="share-card">
+    <h3>🔗 가족에게 링크 보내기</h3>
+    <p>이 주소만 누르면 앱 설치나 로그인 없이 바로 열려요. 카톡에 붙여넣어 보내 주세요.</p>
+    <div class="url-box"><span id="shareUrl">불러오는 중…</span><button class="mini-btn primary" id="copyBtn">복사</button></div>
+    <ol class="steps">
+      <li>카카오톡 대화방에서 <b>＋ → 붙여넣기</b>로 위 주소를 보내기</li>
+      <li>받은 사람은 링크만 누르면 바로 열려요 (로그인 없음)</li>
+      <li>각자 자기 이름(엄마/아빠/성은이)을 골라 두면 응원에 이름이 남아요</li>
+    </ol>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://script.google.com/macros/s/AKfycbwu7TqQDTpyQr8p2MvXRaVLLRnELLD4T91faLYq6ujaDANGUZrXb1Zb2nK-8nDJjJqs/exec';
+  var CACHE_KEY = 'mc_shared_state_v1';
+  var ME_KEY = 'mc_me';
+  var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  var CHEERS = [
+    '오늘은 가볍게 1쪽만 풀어도 성공이야! 🌱',
+    '첫 발 뗐다! 시작이 반, 오늘도 멋져 ✨',
+    '꾸준히 이어가는 중! 페이스 딱 좋아 ⚡',
+    '와, 벌써 꽤 쌓였는데? 리듬 탔다 🔥',
+    '이번 주 목표 달성 눈앞이야! 끝까지 가 보자 🎉'
+  ];
+
+  var state = { days: {}, goals: {}, cheers: [], memos: [], rev: 0 };
+  var online = false;
+  var pollTimer = null;
+  var lastSyncAt = null;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayKey() { return keyOf(new Date()); }
+  function weekDates() {
+    var now = new Date();
+    var day = now.getDay();
+    var diff = (day === 0 ? -6 : 1 - day);
+    var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+    var arr = [];
+    for (var i = 0; i < 7; i++) arr.push(keyOf(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)));
+    return arr;
+  }
+  var WEEK = weekDates();
+  var WEEK_ID = WEEK[0];
+  var TODAY = todayKey();
+
+  function dayData(k) {
+    var d = state.days && state.days[k];
+    if (!d) return { pages: 0, shield: false, explain: false, parent: false };
+    return {
+      pages: typeof d.pages === 'number' ? d.pages : 0,
+      shield: !!d.shield,
+      explain: !!d.explain,
+      parent: !!d.parent,
+      parentBy: d.parentBy || ''
+    };
+  }
+  function goalOf() {
+    var g = state.goals && state.goals[WEEK_ID];
+    return typeof g === 'number' ? g : 10;
+  }
+  function me() {
+    try { return localStorage.getItem(ME_KEY) || '성은이'; } catch (e) { return '성은이'; }
+  }
+  function setMe(v) { try { localStorage.setItem(ME_KEY, v); } catch (e) {} }
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  function cache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (raw) { var s = JSON.parse(raw); if (s && s.days) state = s; }
+    } catch (e) {}
+  }
+
+  function setState(next) {
+    if (!next || typeof next !== 'object') return;
+    state = {
+      days: next.days || {},
+      goals: next.goals || {},
+      cheers: next.cheers || [],
+      memos: next.memos || [],
+      rev: next.rev || 0
+    };
+    cache();
+    render();
+  }
+
+  function setSync(ok, note) {
+    online = ok;
+    var line = document.getElementById('syncLine');
+    var txt = document.getElementById('syncText');
+    if (ok) {
+      line.classList.remove('offline');
+      var t = lastSyncAt || new Date();
+      txt.textContent = '가족 보드 연결됨 · ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' 기준' + (note || '');
+    } else {
+      line.classList.add('offline');
+      txt.textContent = note || '가족 보드에 연결하는 중… (잠시 후 자동 재시도)';
+    }
+  }
+
+  // --- 읽기: JSONP (CORS 문제 없이 동작) ---
+  function fetchState() {
+    return new Promise(function (resolve, reject) {
+      var cb = 'mc_cb_' + Math.random().toString(36).slice(2);
+      var s = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; cleanup(); reject(new Error('timeout')); } }, 15000);
+      function cleanup() { clearTimeout(timer); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); }
+      window[cb] = function (data) { if (done) return; done = true; cleanup(); resolve(data); };
+      s.onerror = function () { if (done) return; done = true; cleanup(); reject(new Error('load error')); };
+      s.src = API + '?callback=' + cb + '&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
+
+  function refresh(showNote) {
+    document.getElementById('syncText').textContent = '가족 보드 불러오는 중…';
+    return fetchState().then(function (data) {
+      lastSyncAt = new Date();
+      setState(data);
+      setSync(true, showNote || '');
+      return true;
+    }).catch(function () {
+      setSync(false, '연결이 잠깐 끊겼어요 · 이 기기에 저장된 내용을 보여 드려요');
+      return false;
+    });
+  }
+
+  // --- 쓰기: text/plain POST (프리플라이트 없음). 응답을 못 읽으면 다시 읽어서 확인 ---
+  function send(payload) {
+    var body = JSON.stringify(payload);
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body,
+      redirect: 'follow'
+    }).then(function (res) { return res.json(); }).then(function (data) {
+      if (data && data.days) {
+        lastSyncAt = new Date();
+        setState(data);
+        setSync(true, '');
+        return true;
+      }
+      return refresh().then(function () { return false; });
+    }).catch(function () {
+      return fetch(API, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      }).then(function () {
+        return new Promise(function (r) { setTimeout(r, 600); });
+      }).then(function () {
+        return refresh().then(function (ok) { return false; });
+      }).catch(function () {
+        setSync(false, '저장하지 못했어요 · 연결을 확인해 주세요');
+        return false;
+      });
+    });
+  }
+
+  function calcStreak() {
+    var streak = 0;
+    var now = new Date();
+    for (var i = 0; i < 90; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var dd = dayData(keyOf(d));
+      if (dd.pages > 0 || dd.shield) streak++;
+      else if (i === 0) continue;
+      else break;
+    }
+    return streak;
+  }
+
+  function timeAgo(ts) {
+    if (!ts) return '';
+    var t = new Date(ts).getTime();
+    if (isNaN(t)) return '';
+    var diff = Math.floor((Date.now() - t) / 60000);
+    if (diff < 1) return '방금';
+    if (diff < 60) return diff + '분 전';
+    if (diff < 60 * 24) return Math.floor(diff / 60) + '시간 전';
+    return Math.floor(diff / (60 * 24)) + '일 전';
+  }
+
+  function render() {
+    var meVal = me();
+    var meSel = document.getElementById('meSelect');
+    if (meSel.value !== meVal) meSel.value = meVal;
+    var whoSel = document.getElementById('cheerWho');
+    if (whoSel.value !== meVal) whoSel.value = meVal;
+
+    var goal = goalOf();
+    var goalSel = document.getElementById('goalSelect');
+    if (goalSel.value !== String(goal)) goalSel.value = String(goal);
+
+    var totalPages = 0;
+    var shieldUsed = false;
+    var dotsEl = document.getElementById('weekDots');
+    dotsEl.innerHTML = '';
+
+    WEEK.forEach(function (dt, idx) {
+      var dd = dayData(dt);
+      totalPages += dd.pages;
+      if (dd.shield) shieldUsed = true;
+      var box = document.createElement('div');
+      box.className = 'day-box' + (dt === TODAY ? ' today' : '');
+      var stamp = '·';
+      if (dd.pages >= 3) stamp = '🔥';
+      else if (dd.pages === 2) stamp = '⚡';
+      else if (dd.pages === 1) stamp = '🌱';
+      else if (dd.shield) stamp = '🛡️';
+      var dname = document.createElement('span');
+      dname.className = 'dname';
+      dname.textContent = DAYS[idx];
+      var dstamp = document.createElement('span');
+      dstamp.className = 'dstamp';
+      dstamp.textContent = stamp;
+      box.appendChild(dname);
+      box.appendChild(dstamp);
+      dotsEl.appendChild(box);
+    });
+
+    var pct = Math.min(100, Math.round((totalPages / goal) * 100));
+    document.getElementById('weekCount').textContent = totalPages + ' / ' + goal + '쪽 (' + pct + '%)';
+    document.getElementById('barFill').style.width = pct + '%';
+
+    var cheerIdx = totalPages === 0 ? 0 : pct < 35 ? 1 : pct < 65 ? 2 : pct < 100 ? 3 : 4;
+    document.getElementById('cheerText').textContent = CHEERS[cheerIdx];
+    document.getElementById('streakPill').textContent = '🔥 ' + calcStreak() + '일째 이어가는 중';
+
+    var today = dayData(TODAY);
+    [1, 2, 3].forEach(function (n) {
+      document.getElementById('btnP' + n).classList.toggle('picked', today.pages === n);
+    });
+
+    var expBtn = document.getElementById('explainBtn');
+    expBtn.classList.toggle('done', today.explain);
+    document.getElementById('explainBadge').textContent = today.explain ? '완료 ★' : '+보너스 ★';
+
+    document.getElementById('parentStampText').textContent = today.parent
+      ? '👏 오늘 확인 도장: ' + (today.parentBy ? today.parentBy + ' ' : '') + '꾹! 완료 ⭐'
+      : '👏 오늘 엄마·아빠 확인 도장: 아직 전';
+    document.getElementById('parentStampBtn').textContent = today.parent ? '도장 취소' : '잘했어 도장 꾹!';
+
+    var shieldBtn = document.getElementById('shieldBtn');
+    if (today.shield) {
+      document.getElementById('shieldText').textContent = '🛡️ 오늘 휴식 방패 사용 중!';
+      shieldBtn.textContent = '취소';
+      shieldBtn.disabled = false;
+    } else if (shieldUsed) {
+      document.getElementById('shieldText').textContent = '🛡️ 이번 주 방패 사용 완료';
+      shieldBtn.textContent = '사용됨';
+      shieldBtn.disabled = true;
+    } else {
+      document.getElementById('shieldText').textContent = '🛡️ 이번 주 휴식 방패: 1개 남음';
+      shieldBtn.textContent = '오늘 쉬기 사용';
+      shieldBtn.disabled = false;
+    }
+
+    var cheerListEl = document.getElementById('cheerList');
+    cheerListEl.innerHTML = '';
+    var cheers = state.cheers || [];
+    if (!cheers.length) {
+      var em = document.createElement('li');
+      em.className = 'empty';
+      em.textContent = '아직 응원이 없어요. 첫 한마디를 남겨 보세요 💌';
+      cheerListEl.appendChild(em);
+    }
+    cheers.forEach(function (c) {
+      var li = document.createElement('li');
+      li.className = 'memo-item';
+      var left = document.createElement('span');
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = '[' + (c.who || '가족') + ']';
+      var when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = timeAgo(c.ts);
+      left.appendChild(tag);
+      left.appendChild(document.createTextNode(c.text || ''));
+      left.appendChild(when);
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', '삭제');
+      del.addEventListener('click', function () { send({ action: 'delCheer', id: c.id }); });
+      li.appendChild(left);
+      li.appendChild(del);
+      cheerListEl.appendChild(li);
+    });
+
+    var listEl = document.getElementById('memoList');
+    listEl.innerHTML = '';
+    var memos = state.memos || [];
+    if (!memos.length) {
+      var em2 = document.createElement('li');
+      em2.className = 'empty';
+      em2.textContent = '막힌 문제를 적어 두면 가족이 함께 봐요.';
+      listEl.appendChild(em2);
+    }
+    memos.forEach(function (m) {
+      var li = document.createElement('li');
+      li.className = 'memo-item';
+      var left = document.createElement('span');
+      if (m.by) {
+        var tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = '[' + m.by + ']';
+        left.appendChild(tag);
+      }
+      left.appendChild(document.createTextNode(m.text || ''));
+      var when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = timeAgo(m.ts);
+      left.appendChild(when);
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', '삭제');
+      del.addEventListener('click', function () { send({ action: 'delMemo', id: m.id }); });
+      li.appendChild(left);
+      li.appendChild(del);
+      listEl.appendChild(li);
+    });
+  }
+
+  // --- 이벤트 ---
+  [1, 2, 3].forEach(function (n) {
+    document.getElementById('btnP' + n).addEventListener('click', function () {
+      var cur = dayData(TODAY).pages;
+      var next = (cur === n) ? 0 : n;
+      send({ action: 'setPages', date: TODAY, pages: next });
+    });
+  });
+
+  document.getElementById('explainBtn').addEventListener('click', function () {
+    send({ action: 'toggle', date: TODAY, field: 'explain' });
+  });
+
+  document.getElementById('parentStampBtn').addEventListener('click', function () {
+    send({ action: 'toggle', date: TODAY, field: 'parent', by: me() });
+  });
+
+  document.getElementById('shieldBtn').addEventListener('click', function () {
+    send({ action: 'toggle', date: TODAY, field: 'shield' });
+  });
+
+  document.getElementById('goalSelect').addEventListener('change', function (e) {
+    send({ action: 'setGoal', week: WEEK_ID, goal: e.target.value });
+  });
+
+  document.getElementById('meSelect').addEventListener('change', function (e) {
+    setMe(e.target.value);
+    document.getElementById('cheerWho').value = e.target.value;
+    toast(e.target.value + '(으)로 표시할게요');
+    render();
+  });
+
+  function addCheer() {
+    var inp = document.getElementById('cheerInput');
+    var val = inp.value.trim();
+    if (!val) { inp.focus(); return; }
+    inp.value = '';
+    send({ action: 'addCheer', who: document.getElementById('cheerWho').value, text: val });
+  }
+  document.getElementById('cheerAdd').addEventListener('click', addCheer);
+  document.getElementById('cheerInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addCheer(); }
+  });
+
+  function addMemo() {
+    var inp = document.getElementById('memoInput');
+    var val = inp.value.trim();
+    if (!val) { inp.focus(); return; }
+    inp.value = '';
+    send({ action: 'addMemo', by: me(), text: val });
+  }
+  document.getElementById('memoAdd').addEventListener('click', addMemo);
+  document.getElementById('memoInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addMemo(); }
+  });
+
+  document.getElementById('syncBtn').addEventListener('click', function () {
+    document.getElementById('syncText').textContent = '새로 불러오는 중…';
+    refresh().then(function (ok) { toast(ok ? '가족 보드 최신 내용이에요' : '연결이 잠깐 끊겼어요'); });
+  });
+
+  document.getElementById('shareUrl').textContent = location.href.split('#')[0];
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var url = location.href.split('#')[0];
+    var done = function () { toast('주소를 복사했어요. 카톡에 붙여넣어 보세요!'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { legacyCopy(url, done); });
+    } else {
+      legacyCopy(url, done);
+    }
+  });
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요'); }
+    document.body.removeChild(ta);
+  }
+
+  // --- 타이머(이 기기에서만) ---
+  var timerSec = 20 * 60;
+  var timerId = null;
+  function updateTimerUI() {
+    document.getElementById('timerDigits').textContent = pad(Math.floor(timerSec / 60)) + ':' + pad(timerSec % 60);
+  }
+  document.getElementById('timerToggle').addEventListener('click', function () {
+    var btn = document.getElementById('timerToggle');
+    if (timerId) {
+      clearInterval(timerId); timerId = null; btn.textContent = '시작';
+    } else {
+      btn.textContent = '일시정지';
+      timerId = setInterval(function () {
+        if (timerSec > 0) { timerSec--; updateTimerUI(); }
+        else { clearInterval(timerId); timerId = null; btn.textContent = '완료!'; toast('20분 완료! 잠깐 쉬어 가요 🌿'); }
+      }, 1000);
+    }
+  });
+  document.getElementById('timerReset').addEventListener('click', function () {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    timerSec = 20 * 60;
+    document.getElementById('timerToggle').textContent = '시작';
+    updateTimerUI();
+  });
+
+  // --- 주기적 동기화 ---
+  function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      if (document.visibilityState === 'visible' && !document.hidden) refresh();
+    }, 20000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') refresh();
+  });
+  window.addEventListener('focus', function () { refresh(); });
+
+  // --- 시작 ---
+  loadCache();
+  render();
+  refresh().then(function (ok) {
+    if (!ok) setSync(false, '연결이 잠깐 끊겼어요 · 이 기기에 저장된 내용을 보여 드려요');
+  });
+  startPolling();
+})();
+</script>
+</body>
+</html>
